@@ -1,0 +1,35 @@
+name: Build OpenHeadunit Firmado
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar código
+        uses: actions/checkout@v4
+
+      - name: Configurar Java 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Dar permisos a Gradle
+        run: chmod +x gradlew
+
+      - name: Compilar APK
+        run: ./gradlew assembleDebug
+
+      - name: Firmar APK con la misma llave
+        run: |
+          APK_PATH=$(find app/build/outputs/apk/debug -name "*.apk" | head -n 1)
+          APKSIGNER=$(find $ANDROID_HOME/build-tools -name apksigner | sort | tail -n 1)
+          $APKSIGNER sign --ks mi-firma.jks --ks-pass pass:123456 --key-pass pass:123456 --out openheadunit-firmado.apk "$APK_PATH"
+
+      - name: Subir OpenHeadunit Firmado
+        uses: actions/upload-artifact@v4
+        with:
+          name: openheadunit-firmado-apk
+          path: openheadunit-firmado.apk
