@@ -24,7 +24,8 @@ jobs:
 
       - name: Firmar APK con la misma llave
         run: |
-          APK_PATH=$(find . -path "/outputs/apk/" -name "*.apk" | head -n 1)
+          find . -name "*.apk"
+          APK_PATH=$(find . -name "*.apk" | head -n 1)
           echo "APK encontrado en: $APK_PATH"
           APKSIGNER=$(find $ANDROID_HOME/build-tools -name apksigner | sort | tail -n 1)
           $APKSIGNER sign --ks mi-firma.jks --ks-pass pass:123456 --key-pass pass:123456 --out openheadunit-firmado.apk "$APK_PATH"
